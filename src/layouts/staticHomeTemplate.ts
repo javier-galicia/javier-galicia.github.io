@@ -5,6 +5,7 @@ export type HomeTemplatePost = {
   title: string
   date: string
   description: string
+  tags: string[]
   readingTime: number
 }
 
@@ -23,36 +24,81 @@ function escapeHtml(value: string) {
 
 function formatDate(date: string) {
   return new Intl.DateTimeFormat('es', {
-    dateStyle: 'long',
+    dateStyle: 'medium',
     timeZone: 'UTC',
   }).format(new Date(`${date}T00:00:00Z`))
 }
 
 export function renderStaticHomeTemplate(posts: HomeTemplatePost[], base: string) {
-  const postLinks = posts.map((post) => {
+  const postCards = posts.map((post, index) => {
     const href = `${base}posts/${post.slug}/`
-    const date = post.date ? `<time datetime="${escapeHtml(post.date)}">${escapeHtml(formatDate(post.date))}</time>` : ''
-    return `<li class="border-t border-[#dbe4ef] py-6 dark:border-[#263449]"><article><h3 class="mb-2 text-xl font-semibold"><a class="text-[#2563eb] no-underline dark:text-[#60a5fa]" href="${escapeHtml(href)}">${escapeHtml(post.title)}</a></h3>${date ? `<p class="mb-2 font-mono text-md text-[#64748b]">${date} · ${post.readingTime} min de lectura</p>` : ''}<p class="text-md leading-relaxed text-[#475569] dark:text-[#cbd5e1]">${escapeHtml(post.description)}</p></article></li>`
+    const date = post.date ? `<time datetime="${escapeHtml(post.date)}">${escapeHtml(formatDate(post.date))}</time><span aria-hidden="true">·</span>` : ''
+    const tags = post.tags.map((tag) => `<span class="tag-chip">${escapeHtml(tag)}</span>`).join('')
+
+    return `<article class="post-card">
+      <div class="post-number" aria-hidden="true">${String(index + 1).padStart(2, '0')}</div>
+      <div class="post-card-content">
+        <div class="post-meta">${date}<span>${post.readingTime} min de lectura</span></div>
+        <h3><a href="${escapeHtml(href)}">${escapeHtml(post.title)}</a></h3>
+        <p class="post-description">${escapeHtml(post.description)}</p>
+        ${tags ? `<div class="tag-list" aria-label="Temas">${tags}</div>` : ''}
+      </div>
+      <a class="post-arrow" href="${escapeHtml(href)}" aria-label="Leer ${escapeHtml(post.title)}">↗</a>
+    </article>`
   }).join('')
 
+  const gitHubLink = blogConfig.githubUrl
+    ? `<a class="github-link" href="${escapeHtml(blogConfig.githubUrl)}" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>`
+    : ''
+
   return `<div id="root">
-    <div class="mx-auto min-h-screen w-[calc(100%-36px)] max-w-[1120px] bg-[#f5f8fc] text-[#172033] dark:bg-[#0b1220] dark:text-[#e2e8f0] sm:w-[calc(100%-72px)]">
-      <header class="flex h-[70px] items-center justify-between border-b border-[#dbe4ef] dark:border-[#263449] sm:h-[84px]">
-        <a class="inline-flex items-center gap-2.5 text-[20px] font-semibold text-inherit no-underline" href="${escapeHtml(base)}"><span class="grid size-8 place-items-center rounded-lg bg-[#172033] font-mono text-[11px] font-bold text-white dark:bg-[#2563eb]">JS</span>${escapeHtml(blogConfig.title)}</a>
-        <nav class="flex items-center gap-6 text-md text-[#64748b]" aria-label="Navegación principal"><a class="text-inherit no-underline" href="#publicaciones">Blog</a><a class="text-inherit no-underline" href="#sobre-mi">Sobre mí</a></nav>
+    <div class="site-shell">
+      <header class="site-header">
+        <a class="brand" href="${escapeHtml(base)}" aria-label="Ir al inicio"><span class="brand-mark" aria-hidden="true">JG<span>.</span></span><span class="brand-name">${escapeHtml(blogConfig.title)}</span></a>
+        <nav class="site-nav" aria-label="Navegación principal"><a class="nav-current" href="#publicaciones">El blog</a><a href="#sobre-mi">Sobre mí</a>${gitHubLink}</nav>
+        <button class="theme-toggle" type="button" aria-label="Cambiar a tema oscuro" data-theme-toggle><span aria-hidden="true">◐</span></button>
       </header>
-      <main class="mx-auto max-w-[960px] px-0 py-12 sm:px-6">
-        <header>
-          <p class="font-mono text-md font-semibold tracking-[1.5px] text-[#2563eb]">TECNOLOGÍA · NEGOCIO · INNOVACIÓN</p>
-          <h1 class="my-5 max-w-[700px] text-4xl font-bold leading-tight sm:text-5xl">Ideas para construir lo que sigue.</h1>
-          <p class="max-w-[620px] text-md leading-[1.7] text-[#475569] dark:text-[#cbd5e1]">${escapeHtml(blogConfig.description)}</p>
-        </header>
-        <section class="mt-12" id="publicaciones" aria-labelledby="latest-articles">
-          <h2 class="mb-5 text-3xl font-semibold" id="latest-articles">Artículos sobre inteligencia artificial, cloud y JavaScript</h2>
-          <ul class="m-0 list-none p-0">${postLinks || '<li>Próximamente, nuevos artículos.</li>'}</ul>
+      <main>
+        <section class="hero" aria-labelledby="intro-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span> CUADERNO ABIERTO · TECNOLOGÍA Y CULTURA</p>
+            <h1 id="intro-title">Ideas con ruido.<br>Claridad <span>sin ruido.</span></h1>
+            <p class="hero-description">${escapeHtml(blogConfig.description)}</p>
+            <a class="text-link hero-link" href="#publicaciones">Explorar artículos <span aria-hidden="true">↓</span></a>
+          </div>
+          <aside class="hero-note" id="sobre-mi" aria-label="Sobre este blog">
+            <span class="note-kicker">VOL. 01 <span aria-hidden="true">/</span> NOTAS DE CAMPO</span>
+            <div class="note-art" aria-hidden="true"><span class="note-art-ring"></span><span class="note-art-star">✳</span><span class="note-art-word">MAKE<br>SOME<br><i>thing</i></span><span class="note-art-caption">IDEAS EN MOVIMIENTO</span></div>
+            <p>Tecnología bien aplicada. Productos mejores. Equipos más humanos.</p>
+            <span class="note-signature">— ${escapeHtml(blogConfig.author)}</span>
+          </aside>
+          <span class="hero-sticker" aria-hidden="true">DESDE<br>LA CALLE</span>
+        </section>
+        <section class="articles-section" id="publicaciones" aria-labelledby="posts-title">
+          <div class="section-heading">
+            <div><p class="eyebrow section-eyebrow">LECTURAS, IDEAS Y HALLAZGOS</p><h2 id="posts-title">El archivo <span class="post-count">${posts.length.toString().padStart(2, '0')}</span></h2></div>
+            <label class="search-field"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m15.5 15.5 4 4"></path></svg><input aria-label="Buscar publicaciones" type="search" placeholder="Busca una idea..."><kbd aria-hidden="true">/</kbd></label>
+          </div>
+          <div class="content-grid">
+            <div class="article-feed" aria-live="polite">${postCards || '<div class="empty-state"><span class="empty-mark" aria-hidden="true">✳</span><h3>La primera página está en blanco.</h3><p>Agrega un archivo .md dentro de la carpeta posts/ para publicar.</p></div>'}</div>
+            <aside class="sidebar">
+              <section class="author-card" aria-labelledby="author-title">
+                <div class="author-avatar" aria-hidden="true">${escapeHtml(blogConfig.author.charAt(0).toUpperCase())}</div>
+                <p class="eyebrow">QUIÉN ANDA POR AQUÍ</p>
+                <h3 id="author-title">${escapeHtml(blogConfig.author)}</h3>
+                <p>${escapeHtml(blogConfig.description)}</p>
+                <a class="text-link author-link" href="#sobre-mi">Sobre este espacio <span aria-hidden="true">↗</span></a>
+              </section>
+              <div class="sidebar-stamp" aria-label="Crear, publicar, repetir"><span aria-hidden="true">✳</span><p>CREAR<br>PUBLICAR<br>REPETIR</p></div>
+            </aside>
+          </div>
         </section>
       </main>
-      <footer class="border-t border-[#dbe4ef] py-6 text-md text-[#64748b] dark:border-[#263449]">Tecnología con impacto. Aprendizaje continuo.</footer>
+      <footer class="site-footer">
+        <a class="brand footer-brand" href="${escapeHtml(base)}"><span class="brand-mark" aria-hidden="true">JG<span>.</span></span><span class="brand-name">${escapeHtml(blogConfig.title)}</span></a>
+        <span class="footer-note">Tecnología con impacto. Aprendizaje continuo.</span>
+        <a class="back-to-top" href="#publicaciones">Volver arriba ↑</a>
+      </footer>
     </div>
   </div>`
 }
