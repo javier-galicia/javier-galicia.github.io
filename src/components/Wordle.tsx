@@ -6,7 +6,11 @@ type LetterStatus = 'correct' | 'present' | 'absent'
 const WORD_LENGTH = 5
 const MAX_GUESSES = 6
 const keyboardRows = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM']
-const initialWordIndex = Math.floor(Date.now() / 86_400_000) % wordleWords.length
+
+function getRandomWord(exclude?: string) {
+  const candidates = exclude ? wordleWords.filter((word) => word !== exclude) : wordleWords
+  return candidates[Math.floor(Math.random() * candidates.length)]
+}
 
 function getStatuses(guess: string, answer: string): LetterStatus[] {
   const statuses: LetterStatus[] = Array(WORD_LENGTH).fill('absent')
@@ -32,8 +36,7 @@ function getStatuses(guess: string, answer: string): LetterStatus[] {
 }
 
 export default function Wordle() {
-  const [round, setRound] = useState(0)
-  const solution = wordleWords[(initialWordIndex + round) % wordleWords.length]
+  const [solution, setSolution] = useState(getRandomWord)
   const [guesses, setGuesses] = useState<string[]>([])
   const [currentGuess, setCurrentGuess] = useState('')
   const [message, setMessage] = useState('')
@@ -89,7 +92,7 @@ export default function Wordle() {
     setGuesses([])
     setCurrentGuess('')
     setMessage('')
-    setRound((value) => value + 1)
+    setSolution((current) => getRandomWord(current))
   }
 
   const keyboardStatuses = useMemo(() => {
