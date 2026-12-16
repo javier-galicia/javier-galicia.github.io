@@ -16,8 +16,9 @@ export function SiteLayout({ children, dark, onToggleTheme }: SiteLayoutProps) {
           <span className="brand-name">{blogConfig.title}</span>
         </a>
         <nav className="site-nav" aria-label="Navegación principal">
-          <a className="nav-current" href="#publicaciones">El blog</a>
-          <a href="#sobre-mi">Sobre mí</a>
+          <a className={window.location.pathname.replace(/\/+$/, '').endsWith('/wordle') ? '' : 'nav-current'} href={`${import.meta.env.BASE_URL}#publicaciones`}>El blog</a>
+          <a href={`${import.meta.env.BASE_URL}#sobre-mi`}>Sobre mí</a>
+          <a className={window.location.pathname.replace(/\/+$/, '').endsWith('/wordle') ? 'nav-current' : ''} href={`${import.meta.env.BASE_URL}wordle/`}>Wordle</a>
           {blogConfig.githubUrl && <a className="github-link" href={blogConfig.githubUrl} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>}
         </nav>
         <button
@@ -38,7 +39,7 @@ export function SiteLayout({ children, dark, onToggleTheme }: SiteLayoutProps) {
           <span className="brand-name">{blogConfig.title}</span>
         </a>
         <span className="footer-note">Tecnología con impacto. Aprendizaje continuo.</span>
-        <a className="back-to-top" href="#publicaciones">Volver arriba ↑</a>
+        <a className="back-to-top" href={`${import.meta.env.BASE_URL}#publicaciones`}>Volver arriba ↑</a>
       </footer>
     </div>
   )

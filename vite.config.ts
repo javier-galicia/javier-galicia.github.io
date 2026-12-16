@@ -215,6 +215,7 @@ function blogPlugin(): Plugin {
 
   return {
     name: 'personal-blog-static-posts',
+    enforce: 'post',
     configResolved(resolvedConfig) {
       config = resolvedConfig
       postsDirectory = resolve(config.root, 'posts')
@@ -299,9 +300,11 @@ function blogPlugin(): Plugin {
 
       const base = config.base.endsWith('/') ? config.base : `${config.base}/`
       const homeUrl = getCanonicalUrl(siteUrl, base)
+      const wordleUrl = getCanonicalUrl(siteUrl, `${base}wordle/`)
       const sitemap = siteUrl
         ? [
             { url: homeUrl, date: '' },
+            { url: wordleUrl, date: '' },
             ...posts.map((post) => ({
               url: getCanonicalUrl(siteUrl, `${base}posts/${post.slug}/`),
               date: post.date,
@@ -322,6 +325,24 @@ function blogPlugin(): Plugin {
           source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemap}\n</urlset>\n`,
         })
       }
+
+      const homePage = bundle['index.html']
+      if (homePage?.type !== 'asset') {
+        throw new Error('Could not find the generated home page to create the Wordle route.')
+      }
+      const homePageHtml = typeof homePage.source === 'string'
+        ? homePage.source
+        : new TextDecoder().decode(homePage.source)
+      const wordlePageHtml = homePageHtml
+        .replace(/<title>[\s\S]*?<\/title>/, '<title>Wordle en español — Javier / Tech Notes</title>')
+        .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escapeHtml(wordleUrl)}">`)
+        .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${escapeHtml(wordleUrl)}">`)
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'wordle/index.html',
+        source: wordlePageHtml,
+      })
 
       for (const post of posts) {
         const postIndex = posts.findIndex((item) => item.slug === post.slug)

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { posts } from 'virtual:blog-posts'
 import blogConfig from '../blog.config'
+import Wordle from './components/Wordle'
 import { SiteLayout } from './layouts/SiteLayout'
 
 function formatDate(date: string) {
@@ -95,6 +96,14 @@ function App() {
       localStorage.setItem('blog-theme', nextValue ? 'dark' : 'light')
       return nextValue
     })
+  }
+
+  if (window.location.pathname.replace(/\/+$/, '').endsWith('/wordle')) {
+    return (
+      <SiteLayout dark={dark} onToggleTheme={toggleTheme}>
+        <Wordle />
+      </SiteLayout>
+    )
   }
 
   return (

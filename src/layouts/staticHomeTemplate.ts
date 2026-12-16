@@ -55,7 +55,7 @@ export function renderStaticHomeTemplate(posts: HomeTemplatePost[], base: string
     <div class="site-shell">
       <header class="site-header">
         <a class="brand" href="${escapeHtml(base)}" aria-label="Ir al inicio"><span class="brand-mark" aria-hidden="true">JG<span>.</span></span><span class="brand-name">${escapeHtml(blogConfig.title)}</span></a>
-        <nav class="site-nav" aria-label="Navegación principal"><a class="nav-current" href="#publicaciones">El blog</a><a href="#sobre-mi">Sobre mí</a>${gitHubLink}</nav>
+        <nav class="site-nav" aria-label="Navegación principal"><a class="nav-current" href="#publicaciones">El blog</a><a href="#sobre-mi">Sobre mí</a><a href="${escapeHtml(base)}wordle/">Wordle</a>${gitHubLink}</nav>
         <button class="theme-toggle" type="button" aria-label="Cambiar a tema oscuro" data-theme-toggle><span aria-hidden="true">◐</span></button>
       </header>
       <main>
