@@ -1,15 +1,38 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import nspell from 'nspell'
 import { wordleWords } from '../data/wordleWords'
 
 type LetterStatus = 'correct' | 'present' | 'absent'
+type SpellChecker = ReturnType<typeof nspell>
 
 const WORD_LENGTH = 5
 const MAX_GUESSES = 6
 const keyboardRows = ['QWERTYUIOP', 'ASDFGHJKLÑ', 'ZXCVBNM']
+const accentedVowels: Record<string, string[]> = {
+  a: ['a', 'á'],
+  e: ['e', 'é'],
+  i: ['i', 'í'],
+  o: ['o', 'ó'],
+  u: ['u', 'ú', 'ü'],
+}
 
 function getRandomWord(exclude?: string) {
   const candidates = exclude ? wordleWords.filter((word) => word !== exclude) : wordleWords
   return candidates[Math.floor(Math.random() * candidates.length)]
+}
+
+function isValidWord(word: string, spellChecker: SpellChecker) {
+  if (spellChecker.correct(word)) return true
+
+  function checkAccents(index: number, candidate: string): boolean {
+    if (index === word.length) return candidate !== word && spellChecker.correct(candidate)
+
+    const letter = word[index]
+    const variants = accentedVowels[letter] ?? [letter]
+    return variants.some((variant) => checkAccents(index + 1, candidate + variant))
+  }
+
+  return checkAccents(0, '')
 }
 
 function getStatuses(guess: string, answer: string): LetterStatus[] {
@@ -40,11 +63,45 @@ export default function Wordle() {
   const [guesses, setGuesses] = useState<string[]>([])
   const [currentGuess, setCurrentGuess] = useState('')
   const [message, setMessage] = useState('')
+  const [spellChecker, setSpellChecker] = useState<SpellChecker | null>(null)
   const won = guesses.at(-1) === solution
   const gameOver = won || guesses.length === MAX_GUESSES
 
   useEffect(() => {
     document.title = 'Wordle en español — Javier / Tech Notes'
+  }, [])
+
+  useEffect(() => {
+    let active = true
+
+    async function loadDictionary() {
+      try {
+        const baseUrl = `${import.meta.env.BASE_URL}wordle-dictionary/`
+        const [affResponse, dicResponse] = await Promise.all([
+          fetch(`${baseUrl}es.aff`),
+          fetch(`${baseUrl}es.dic`),
+        ])
+        if (!affResponse.ok || !dicResponse.ok) {
+          throw new Error('No se pudieron descargar los archivos del diccionario.')
+        }
+
+        const [aff, dic] = await Promise.all([affResponse.text(), dicResponse.text()])
+        if (active) {
+          const checker = nspell({ aff, dic })
+          wordleWords.forEach((word) => checker.add(word))
+          setSpellChecker(checker)
+          setMessage('')
+        }
+      } catch (error) {
+        console.error('No se pudo cargar el diccionario de Wordle.', error)
+        if (active) setMessage('No se pudo cargar el diccionario. Recarga la página para intentarlo de nuevo.')
+      }
+    }
+
+    void loadDictionary()
+    return () => {
+      active = false
+    }
   }, [])
 
   const addLetter = useCallback((letter: string) => {
@@ -60,15 +117,23 @@ export default function Wordle() {
       setMessage('Escribe una palabra de cinco letras.')
       return
     }
+    if (!spellChecker) {
+      setMessage('El diccionario aún se está cargando.')
+      return
+    }
     if (guesses.includes(currentGuess)) {
       setMessage('Ya intentaste esa palabra.')
+      return
+    }
+    if (!isValidWord(currentGuess, spellChecker)) {
+      setMessage('Esa palabra no está en el diccionario.')
       return
     }
 
     setGuesses((value) => [...value, currentGuess])
     setCurrentGuess('')
     setMessage('')
-  }, [currentGuess, gameOver, guesses])
+  }, [currentGuess, gameOver, guesses, spellChecker])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -145,14 +210,14 @@ export default function Wordle() {
         </div>
 
         <p className="wordle-message" role="status" aria-live="polite">
-          {won ? '¡Lo lograste! 🎉' : guesses.length === MAX_GUESSES ? `La palabra era ${solution.toLocaleUpperCase('es')}.` : message}
+          {won ? '¡Lo lograste! 🎉' : guesses.length === MAX_GUESSES ? `La palabra era ${solution.toLocaleUpperCase('es')}.` : message || (!spellChecker ? 'Cargando diccionario…' : '')}
         </p>
 
         <div className="wordle-keyboard" aria-label="Teclado">
           {keyboardRows.map((row, index) => (
             <div className="wordle-key-row" key={row}>
               {index === 2 && (
-                <button className="wordle-key wordle-action-key" type="button" onClick={submitGuess} disabled={gameOver}>Enviar</button>
+                <button className="wordle-key wordle-action-key" type="button" onClick={submitGuess} disabled={gameOver || !spellChecker}>Enviar</button>
               )}
               {Array.from(row, (letter) => (
                 <button
