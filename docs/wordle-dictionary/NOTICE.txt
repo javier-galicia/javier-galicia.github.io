@@ -1,0 +1,7 @@
+The Spanish Hunspell dictionary files es.aff and es.dic are from:
+https://github.com/wooorm/dictionaries/tree/8cfea406b505e4d7df52d5a19bce525df98c54ab/dictionaries/es
+
+The dictionary was developed by Santiago Bosio and contributors for LibreOffice
+and Apache OpenOffice. It is derived from sbosio/rla-es and is distributed under
+the Mozilla Public License 1.1 option of its tri-license. The files are
+unmodified. See MPL-1.1.txt for the license text.
