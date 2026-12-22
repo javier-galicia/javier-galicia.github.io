@@ -8,6 +8,10 @@ type SiteLayoutProps = {
 }
 
 export function SiteLayout({ children, dark, onToggleTheme }: SiteLayoutProps) {
+  const pathname = window.location.pathname.replace(/\/+$/, '')
+  const isWordlePage = pathname.endsWith('/wordle')
+  const isThreadlinePage = pathname.endsWith('/threadline')
+
   return (
     <div className={`site-shell${dark ? ' dark' : ''}`}>
       <header className="site-header">
@@ -16,9 +20,10 @@ export function SiteLayout({ children, dark, onToggleTheme }: SiteLayoutProps) {
           <span className="brand-name">{blogConfig.title}</span>
         </a>
         <nav className="site-nav" aria-label="Navegación principal">
-          <a className={window.location.pathname.replace(/\/+$/, '').endsWith('/wordle') ? '' : 'nav-current'} href={`${import.meta.env.BASE_URL}#publicaciones`}>El blog</a>
-          <a href={`${import.meta.env.BASE_URL}#sobre-mi`}>Sobre mí</a>
-          <a className={window.location.pathname.replace(/\/+$/, '').endsWith('/wordle') ? 'nav-current' : ''} href={`${import.meta.env.BASE_URL}wordle/`}>Wordle</a>
+          <a className={!isWordlePage && !isThreadlinePage ? 'nav-current' : ''} href={`${import.meta.env.BASE_URL}#publicaciones`}>El blog</a>
+          <a className="nav-about" href={`${import.meta.env.BASE_URL}#sobre-mi`}>Sobre mí</a>
+          <a className={isWordlePage ? 'nav-current' : ''} href={`${import.meta.env.BASE_URL}wordle/`}>Wordle</a>
+          <a className={isThreadlinePage ? 'nav-current' : ''} href={`${import.meta.env.BASE_URL}threadline/`}>Threadline</a>
           {blogConfig.githubUrl && <a className="github-link" href={blogConfig.githubUrl} target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>}
         </nav>
         <button

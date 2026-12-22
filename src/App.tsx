@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { posts } from 'virtual:blog-posts'
 import blogConfig from '../blog.config'
 import Wordle from './components/Wordle'
+import ThreadlineApp from './ThreadlineApp'
 import { SiteLayout } from './layouts/SiteLayout'
 
 function formatDate(date: string) {
@@ -23,10 +24,15 @@ function App() {
   const [activeTag, setActiveTag] = useState('')
   const [dark, setDark] = useState(() => localStorage.getItem('blog-theme') === 'dark')
   const [currentPage, setCurrentPage] = useState(getPageFromUrl)
+  const isThreadlinePage = window.location.pathname.replace(/\/+$/, '').endsWith('/threadline')
 
   useLayoutEffect(() => {
+    if (isThreadlinePage) {
+      document.documentElement.classList.remove('dark')
+      return
+    }
     document.documentElement.classList.toggle('dark', dark)
-  }, [dark])
+  }, [dark, isThreadlinePage])
 
   const tags = [...new Set(posts.flatMap((post) => post.tags))]
   const visiblePosts = useMemo(() => {
@@ -104,6 +110,10 @@ function App() {
         <Wordle />
       </SiteLayout>
     )
+  }
+
+  if (isThreadlinePage) {
+    return <ThreadlineApp />
   }
 
   return (

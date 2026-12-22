@@ -301,10 +301,12 @@ function blogPlugin(): Plugin {
       const base = config.base.endsWith('/') ? config.base : `${config.base}/`
       const homeUrl = getCanonicalUrl(siteUrl, base)
       const wordleUrl = getCanonicalUrl(siteUrl, `${base}wordle/`)
+      const threadlineUrl = getCanonicalUrl(siteUrl, `${base}threadline/`)
       const sitemap = siteUrl
         ? [
             { url: homeUrl, date: '' },
             { url: wordleUrl, date: '' },
+            { url: threadlineUrl, date: '' },
             ...posts.map((post) => ({
               url: getCanonicalUrl(siteUrl, `${base}posts/${post.slug}/`),
               date: post.date,
@@ -328,7 +330,7 @@ function blogPlugin(): Plugin {
 
       const homePage = bundle['index.html']
       if (homePage?.type !== 'asset') {
-        throw new Error('Could not find the generated home page to create the Wordle route.')
+        throw new Error('Could not find the generated home page to create the game routes.')
       }
       const homePageHtml = typeof homePage.source === 'string'
         ? homePage.source
@@ -342,6 +344,17 @@ function blogPlugin(): Plugin {
         type: 'asset',
         fileName: 'wordle/index.html',
         source: wordlePageHtml,
+      })
+
+      const threadlinePageHtml = homePageHtml
+        .replace(/<title>[\s\S]*?<\/title>/, '<title>Threadline — Puzle de camino único | Javier / Tech Notes</title>')
+        .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${escapeHtml(threadlineUrl)}">`)
+        .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${escapeHtml(threadlineUrl)}">`)
+
+      this.emitFile({
+        type: 'asset',
+        fileName: 'threadline/index.html',
+        source: threadlinePageHtml,
       })
 
       for (const post of posts) {

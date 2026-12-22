@@ -1,4 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;500;600;700;800&family=Roboto:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@layer theme, base, components, utilities;
 
 :root {
   font-family: "Roboto", Arial, sans-serif;
@@ -55,8 +58,8 @@ body:has(.site-shell.dark) {
   background-color: #1d1d1b;
 }
 
-button,
-input {
+.site-shell > :not(.threadline-app) button,
+.site-shell > :not(.threadline-app) input {
   font: inherit;
 }
 
@@ -1508,6 +1511,10 @@ input:focus-visible {
   .site-nav {
     gap: 9px;
   }
+
+  .site-nav .nav-about {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1519,4 +1526,171 @@ input:focus-visible {
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+/*Threadline CSS*/
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  .threadline-app button {
+    appearance: none;
+    border: 0 solid;
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
+  .threadline-app {
+    --font-sans: "Roboto", Arial, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --color-stone-50: var(--card);
+    --color-stone-100: color-mix(in srgb, var(--paper) 88%, var(--ink));
+    --color-stone-200: var(--line);
+    --color-stone-300: var(--line);
+    --color-stone-400: var(--muted);
+    --color-stone-500: var(--muted);
+    --color-stone-600: color-mix(in srgb, var(--ink) 72%, var(--muted));
+    --color-stone-700: var(--ink);
+    --color-stone-800: var(--ink);
+    --color-stone-900: var(--ink);
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .threadline-app h2,
+  .threadline-app h3 {
+    font-family: "Roboto Slab", Georgia, serif;
+  }
+
+  .threadline-app.dark {
+    --color-slate-200: var(--muted);
+    --color-slate-300: var(--muted);
+    --color-slate-400: var(--muted);
+    --color-slate-600: color-mix(in srgb, var(--muted) 72%, var(--paper));
+  }
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes thread-pulse-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.72;
+  }
+  70% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.26);
+    opacity: 0;
+  }
+}
+
+@keyframes thread-pop {
+  0% {
+    transform: scale(0.84);
+  }
+  55% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes board-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes hint-dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@keyframes confetti-float {
+  0% {
+    transform: translate(0, 0) scale(1) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0.25) rotate(var(--rot));
+    opacity: 0;
+  }
+}
+
+@keyframes victory-sweep {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 0.95;
+  }
+  100% {
+    stroke-dashoffset: -0.25;
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: thread-pulse-ring 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.animate-node-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: thread-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-board-nudge {
+  animation: board-nudge 0.34s ease-in-out;
+}
+
+.animate-hint-dash {
+  animation: hint-dash 0.95s linear infinite;
+}
+
+.animate-victory-sweep {
+  animation: victory-sweep 1.25s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.animate-confetti {
+  animation: confetti-float 0.95s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+}
+
+/* Tactile paper grain background */
+.surface-paper {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(at 14% 12%, rgba(255, 255, 255, 0.85) 0, transparent 48%),
+    radial-gradient(at 88% 84%, color-mix(in srgb, var(--paper) 35%, var(--ink)) 0, transparent 52%);
+}
+
+.surface-paper.dark {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(at 14% 10%, color-mix(in srgb, var(--accent) 12%, transparent) 0, transparent 46%),
+    radial-gradient(at 86% 88%, color-mix(in srgb, var(--muted) 10%, transparent) 0, transparent 48%);
 }
