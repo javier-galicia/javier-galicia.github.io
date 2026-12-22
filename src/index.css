@@ -1578,6 +1578,31 @@ input:focus-visible {
   font-variant-numeric: tabular-nums;
 }
 
+.threadline-app .threadline-action-secondary {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+  background-color: color-mix(in srgb, var(--accent) 7%, var(--card));
+  color: var(--accent-strong);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.threadline-app .threadline-action-secondary:not(:disabled):hover {
+  border-color: var(--accent);
+  background-color: color-mix(in srgb, var(--accent) 13%, var(--card));
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.threadline-app .threadline-action-primary {
+  border-color: var(--accent-strong);
+  background-color: var(--accent-strong);
+  color: #fff;
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.threadline-app .threadline-action-primary:not(:disabled):hover {
+  background-color: var(--accent);
+  box-shadow: 0 6px 19px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
 @keyframes thread-pulse-ring {
   0% {
     transform: scale(0.92);
@@ -1685,7 +1710,7 @@ input:focus-visible {
   background-color: var(--paper);
   background-image:
     radial-gradient(at 14% 12%, rgba(255, 255, 255, 0.85) 0, transparent 48%),
-    radial-gradient(at 88% 84%, color-mix(in srgb, var(--paper) 35%, var(--ink)) 0, transparent 52%);
+    radial-gradient(at 88% 84%, color-mix(in srgb, var(--paper) 92%, var(--accent)) 0, transparent 52%);
 }
 
 .surface-paper.dark {

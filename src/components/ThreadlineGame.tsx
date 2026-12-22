@@ -1228,7 +1228,7 @@ export const ThreadlineGame: React.FC<ThreadlineGameProps> = ({
           className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
             isDark
               ? 'border-white/10 bg-white/[0.05] text-slate-100 hover:bg-white/10'
-              : 'border-stone-200/90 bg-white/90 text-stone-800 shadow-xs hover:bg-white'
+              : 'threadline-action-secondary'
           }`}
         >
           <Undo2 className="h-4 w-4" />
@@ -1242,7 +1242,7 @@ export const ThreadlineGame: React.FC<ThreadlineGameProps> = ({
           className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 ${
             isDark
               ? 'border-amber-400/25 bg-amber-500/12 text-amber-200 hover:bg-amber-500/20'
-              : 'border-amber-200/90 bg-amber-50/95 text-amber-800 shadow-xs hover:bg-amber-100/90'
+              : 'threadline-action-primary'
           }`}
         >
           <Lightbulb className="h-4 w-4" />
@@ -1260,7 +1260,7 @@ export const ThreadlineGame: React.FC<ThreadlineGameProps> = ({
           className={`flex cursor-pointer items-center justify-center gap-1.5 rounded-2xl border px-3 py-2.5 text-sm font-semibold transition active:scale-[0.98] ${
             isDark
               ? 'border-white/10 bg-white/[0.05] text-slate-100 hover:bg-white/10'
-              : 'border-stone-200/90 bg-white/90 text-stone-800 shadow-xs hover:bg-white'
+              : 'threadline-action-secondary'
           }`}
         >
           <RotateCcw className="h-4 w-4" />
